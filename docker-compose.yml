@@ -1,0 +1,23 @@
+services:
+  api:
+    build: ./backend
+    environment:
+      CORS_ORIGINS: http://localhost:8080
+      TRAFFIC_ENV: production
+      # TRAFFIC_API_KEY: change-me   # optional; leave unset for the demo dashboard
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Browser-reachable API origin (baked in at build time).
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
