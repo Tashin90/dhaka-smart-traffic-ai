@@ -32,6 +32,7 @@ import {
 } from 'recharts'
 import { copilot, fetchCarbon, fetchIncidents, fetchIntersections, optimizeSignal, planRoute, predict, whatIf, wsUrl } from './api'
 import { demoSnapshot } from './demo'
+import { GoogleDirectionsMap, GoogleTrafficMap } from './GoogleMap'
 import {
   LEVEL_COLORS,
   ZONES,
@@ -72,6 +73,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState('shahbagh')
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [zoneFilter, setZoneFilter] = useState<ZoneFilter>('All')
+  const [mapView, setMapView] = useState<'live' | 'google'>('live')
   const [search, setSearch] = useState('')
   const [sortKey, setSortKey] = useState<SortKey>('congestion_pct')
   const [sortDir, setSortDir] = useState<1 | -1>(-1)
@@ -350,6 +352,21 @@ export default function App() {
     [intersections],
   )
 
+  // Google Maps directions follow the Route Planner selection; when a fresh
+  // route result matches the selection, its recommended via areas become
+  // waypoints on the map.
+  const routeOrigin = intersections.find((i) => i.area === fromArea)
+  const routeDestination = intersections.find((i) => i.area === toArea)
+  const routeWaypoints = useMemo(() => {
+    if (!routeResult || routeResult.from_area !== fromArea || routeResult.to_area !== toArea) return []
+    const recommended = routeResult.routes.find((r) => r.recommended) ?? routeResult.routes[0]
+    if (!recommended) return []
+    return recommended.via
+      .map((name) => intersections.find((i) => i.name === name || i.area === name))
+      .filter((i): i is Intersection => i !== undefined && i.area !== fromArea && i.area !== toArea)
+      .slice(0, 5)
+  }, [routeResult, fromArea, toArea, intersections])
+
   const toggleSort = (key: SortKey) => {
     if (key === sortKey) setSortDir((d) => (d === 1 ? -1 : 1))
     else {
@@ -434,13 +451,37 @@ export default function App() {
 
       <main className="grid">
         <section className="panel map-panel">
-          <h2><MapPin size={16} /> Dhaka Traffic Map</h2>
-          <div className="legend">
-            {(Object.keys(LEVEL_COLORS) as Level[]).map((l) => (
-              <span key={l}><i style={{ background: LEVEL_COLORS[l] }} />{l}</span>
-            ))}
+          <div className="panel-head">
+            <h2><MapPin size={16} /> Dhaka Traffic Map</h2>
+            <div className="tabs map-tabs" role="tablist" aria-label="Map view">
+              <button
+                className={mapView === 'live' ? 'tab active' : 'tab'}
+                onClick={() => setMapView('live')}
+                role="tab"
+                aria-selected={mapView === 'live'}
+              >
+                Live Map
+              </button>
+              <button
+                className={mapView === 'google' ? 'tab active' : 'tab'}
+                onClick={() => setMapView('google')}
+                role="tab"
+                aria-selected={mapView === 'google'}
+              >
+                Traffic Map (Google)
+              </button>
+            </div>
           </div>
-          <svg className="map" viewBox="0 0 100 100" role="img" aria-label="Schematic map of Dhaka traffic">
+          {mapView === 'google' ? (
+            <GoogleTrafficMap />
+          ) : (
+            <>
+              <div className="legend">
+                {(Object.keys(LEVEL_COLORS) as Level[]).map((l) => (
+                  <span key={l}><i style={{ background: LEVEL_COLORS[l] }} />{l}</span>
+                ))}
+              </div>
+              <svg className="map" viewBox="0 0 100 100" role="img" aria-label="Schematic map of Dhaka traffic">
             <path d="M0,88 C18,84 30,92 46,90 C62,88 74,96 100,92 L100,100 L0,100 Z" className="river" />
             <path d="M88,0 C92,22 86,40 92,58 C96,70 94,84 100,92 L100,0 Z" className="river" />
             <text x="30" y="97" className="river-label">Buriganga River</text>
@@ -475,7 +516,9 @@ export default function App() {
                 </g>
               )
             })}
-          </svg>
+              </svg>
+            </>
+          )}
 
           {selected && (
             <div className="detail">
@@ -665,6 +708,13 @@ export default function App() {
             </button>
           </div>
           {fromArea === toArea && <p className="note">Pick two different areas.</p>}
+          {routeOrigin && routeDestination && fromArea !== toArea && (
+            <GoogleDirectionsMap
+              origin={routeOrigin}
+              destination={routeDestination}
+              waypoints={routeWaypoints}
+            />
+          )}
           {routeResult?.routes.map((r) => (
             <div key={r.name} className={`route-card ${r.recommended ? 'recommended' : ''}`}>
               <div className="route-head">
