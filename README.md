@@ -16,6 +16,22 @@ Free-tier note: the API sleeps when idle, so the first request can take ~50 seco
 
 ![Animated demo: live map, KPIs, AI Copilot, route planner and what-if](docs/demo.svg)
 
+## 🖼️ UI Preview
+
+The dashboard at a glance — live KPIs, per-zone summary cards, the 32-area Dhaka traffic map, congestion chart and live history (UI preview recreating the actual dashboard):
+
+![Dashboard overview UI preview: KPIs, zone cards, live map and congestion chart](docs/ui/dashboard-overview.svg)
+
+| Live map panel | AI Copilot panel |
+|---|---|
+| ![Live map UI preview](docs/ui/live-map-ui.svg) | ![AI Copilot UI preview](docs/ui/ai-copilot-ui.svg) |
+| 32 areas coloured by congestion, click any area for details | Ask in Banglish or English, answers from live city state |
+
+| Route planner panel | Signal optimizer panel |
+|---|---|
+| ![Route planner UI preview](docs/ui/route-planner-ui.svg) | ![Signal optimizer UI preview](docs/ui/signal-optimizer-ui.svg) |
+| Recommended + alternative routes with ETA and distance | Green-time plan per approach + congestion predictor |
+
 ## ✨ Features
 
 ### 🗺️ Full-Dhaka live map — 32 areas, 5 zones
@@ -29,22 +45,30 @@ Every major part of the city is covered, grouped by zone with filter tabs, area 
 
 Nodes are coloured by congestion level (free → severe), update every 2 seconds over WebSocket, and clicking an area shows vehicles, speed, queue, signal cycle and any incident. City KPIs show average congestion/speed, % roads congested, total vehicles and the worst area, with per-zone summary cards.
 
-![Live map with zone summary](docs/features/live-map.svg)
+![Live map UI preview: 32 areas, congestion colours, selected-area detail](docs/ui/live-map-ui.svg)
+
+*Live map panel — nodes coloured free → severe, with the selected area detail card.*
 
 ### 🤖 AI Copilot (Banglish + English)
 Ask in Romanized Bangla or English — *"Mirpur e jam kemon?"*, *"Kon area te shobcheye beshi jam?"*, *"Which route is fastest?"* — and get an answer computed from the live city state, in the same language style. Rule-based explanation engine (no external LLM key needed), structured so an LLM provider can be plugged in later.
 
-![AI Copilot chat](docs/features/ai-copilot.svg)
+![AI Copilot UI preview: Banglish chat with suggested questions](docs/ui/ai-copilot-ui.svg)
+
+*AI Copilot panel — Banglish/English chat with one-tap suggested questions.*
 
 ### 🚥 Signal timing optimizer
 For any intersection, green time is re-allocated across the four approaches in proportion to queue length (with min/max bounds), returning a full cycle plan and the expected delay reduction.
 
-![Signal optimizer](docs/features/signal-optimizer.svg)
+![Signal optimizer UI preview: green-time bars and congestion predictor](docs/ui/signal-optimizer-ui.svg)
+
+*Signal optimizer + congestion predictor panel.*
 
 ### 🧭 Congestion-aware route planner
 Pick any two of the 32 areas. Routes are computed on the intersection graph with congestion-weighted travel time (Dijkstra), returning the recommended route plus alternatives with ETA, distance and congestion.
 
-![Route planner](docs/features/route-planner.svg)
+![Route planner UI preview: recommended and alternative routes](docs/ui/route-planner-ui.svg)
+
+*Route planner panel — recommended route highlighted, with ETA, distance and via areas.*
 
 ### 🔮 ML congestion prediction
 A scikit-learn model trained at startup on ~6,000 synthetic samples predicts congestion for an area/hour given rain and events (hartal, match day, road closure), with confidence, expected delay and the main contributing factors. Holdout metrics are exposed on `/healthz`.
