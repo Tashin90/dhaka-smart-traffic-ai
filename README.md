@@ -45,6 +45,8 @@ Every major part of the city is covered, grouped by zone with filter tabs, area 
 
 Nodes are coloured by congestion level (free → severe), update every 2 seconds over WebSocket, and clicking an area shows vehicles, speed, queue, signal cycle and any incident. City KPIs show average congestion/speed, % roads congested, total vehicles and the worst area, with per-zone summary cards.
 
+The map panel also has a **Traffic Map (Google)** toggle: a real Google Map of Dhaka (traffic layer requested via `layer=t`; Google's keyless embed may or may not render it), next to the schematic simulated Live Map (the default/fallback view).
+
 ![Live map UI preview: 32 areas, congestion colours, selected-area detail](docs/ui/live-map-ui.svg)
 
 *Live map panel — nodes coloured free → severe, with the selected area detail card.*
@@ -63,8 +65,12 @@ For any intersection, green time is re-allocated across the four approaches in p
 
 *Signal optimizer + congestion predictor panel.*
 
-### 🧭 Congestion-aware route planner
+### 🧭 Congestion-aware route planner + Google Maps directions
 Pick any two of the 32 areas. Routes are computed on the intersection graph with congestion-weighted travel time (Dijkstra), returning the recommended route plus alternatives with ETA, distance and congestion.
+
+Below the area pickers, an embedded **Google Maps direction map** shows the driving route for the selected origin → destination (using each area's approximate lat/lng), with the recommended route's via areas as waypoints once routes are found. It updates as you change areas, and an **Open in Google Maps** button opens the same directions in the full Google Maps app/site for turn-by-turn navigation.
+
+> 🗺️ **No Google Maps API key or billing account is required.** The maps use Google's keyless embed (`output=embed`) by default. If you later create a Maps Embed API key, set the optional build-time variable `VITE_GOOGLE_MAPS_API_KEY` and the directions embed switches to the official Maps Embed API — no code change needed.
 
 ![Route planner UI preview: recommended and alternative routes](docs/ui/route-planner-ui.svg)
 
@@ -157,10 +163,12 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) — one-click Render Blueprint (free tier), p
 | `TRAFFIC_ENV` | API | `production` disables API docs |
 | `TRAFFIC_API_KEY` | API | Optional; if set, POSTs need `X-API-Key` |
 | `VITE_API_URL` | Frontend (build-time) | Public API origin |
+| `VITE_GOOGLE_MAPS_API_KEY` | Frontend (build-time) | Optional; blank = keyless Google Maps embed (default, no billing). Set to use the official Maps Embed API for directions |
 
 ## ⚠️ Limitations
 
 - All traffic data is synthetic; area coordinates are approximate. Do not use for real navigation.
+- Google Maps embeds (directions + traffic layer) are real Google data, but they use the keyless embed by default — no API key/billing. The embedded route is Google's own driving route between the approximate area coordinates, so it can differ from the simulated ETA/congestion shown in the route cards.
 - The Copilot is a deterministic rule-based engine, not an LLM.
 - Signal/route/carbon outputs are estimates from the simulated state, clearly labelled in API responses.
 - Free-tier hosting cold-starts after inactivity.
