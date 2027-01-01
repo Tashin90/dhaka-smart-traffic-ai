@@ -277,8 +277,8 @@ function haversineKm(a: Intersection, b: Intersection): number {
 }
 
 export function demoRoute(snapshot: TrafficPayload, fromArea: string, toArea: string): RouteResult {
-  const from = snapshot.intersections.find((i) => i.area === fromArea || i.name === fromArea) ?? snapshot.intersections[0]
-  const to = snapshot.intersections.find((i) => i.area === toArea || i.name === toArea) ?? snapshot.intersections[1]
+  const from = snapshot.intersections.find((i) => i.name === fromArea || i.area === fromArea || i.id === fromArea) ?? snapshot.intersections[0]
+  const to = snapshot.intersections.find((i) => i.name === toArea || i.area === toArea || i.id === toArea) ?? snapshot.intersections[1]
   const straight = Math.max(1.2, haversineKm(from, to))
 
   // Candidate via-points: areas near the straight line between from/to.
@@ -313,7 +313,7 @@ export function demoRoute(snapshot: TrafficPayload, fromArea: string, toArea: st
   })
   const best = routes.reduce((a, b) => (b.eta_min < a.eta_min ? b : a), routes[0])
   best.recommended = true
-  return { from_area: from.area, to_area: to.area, routes }
+  return { from_area: from.name, to_area: to.name, routes }
 }
 
 export function demoWhatIf(snapshot: TrafficPayload, rainMm: number, event: TrafficEvent, rushMultiplier: number): WhatIfResult {
