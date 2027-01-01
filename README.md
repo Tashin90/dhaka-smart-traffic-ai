@@ -27,10 +27,20 @@ The dashboard at a glance — live KPIs, per-zone summary cards, the 32-area Dha
 | ![Live map UI preview](docs/ui/live-map-ui.svg) | ![AI Copilot UI preview](docs/ui/ai-copilot-ui.svg) |
 | 32 areas coloured by congestion, click any area for details | Ask in Banglish or English, answers from live city state |
 
-| Route planner panel | Signal optimizer panel |
+| Route planner + Google direction map | Signal optimizer panel |
 |---|---|
-| ![Route planner UI preview](docs/ui/route-planner-ui.svg) | ![Signal optimizer UI preview](docs/ui/signal-optimizer-ui.svg) |
-| Recommended + alternative routes with ETA and distance | Green-time plan per approach + congestion predictor |
+| ![Route planner with Google Maps direction map UI preview](docs/ui/route-planner-google-map-ui.svg) | ![Signal optimizer UI preview](docs/ui/signal-optimizer-ui.svg) |
+| Shahbagh → Uttara on the embedded Google Map, recommended + alternative routes, Open in Google Maps | Green-time plan per approach + congestion predictor |
+
+| Congestion predictor panel | What-if simulator panel |
+|---|---|
+| ![Congestion predictor UI preview](docs/ui/predictor-ui.svg) | ![What-if simulator UI preview](docs/ui/what-if-ui.svg) |
+| Farmgate 97% severe — confidence, ETA delay, factors and next-hours outlook | Rain / rush / event sliders with instant city-wide impact by zone |
+
+| Incident feed + carbon & idling | Mobile responsive UI |
+|---|---|
+| ![Incident feed and carbon idling UI preview](docs/ui/incidents-carbon-ui.svg) | ![Mobile responsive dashboard UI preview](docs/ui/mobile-ui.svg) |
+| Live incidents plus CO₂ / fuel wasted in queues and optimisation saving | Full dashboard on phone — KPIs, Google direction map and route planner |
 
 ## ✨ Features
 
@@ -72,9 +82,9 @@ Below the area pickers, an embedded **Google Maps direction map** shows the driv
 
 > 🗺️ **No Google Maps API key or billing account is required.** The maps use Google's keyless embed (`output=embed`) by default. If you later create a Maps Embed API key, set the optional build-time variable `VITE_GOOGLE_MAPS_API_KEY` and the directions embed switches to the official Maps Embed API — no code change needed.
 
-![Route planner UI preview: recommended and alternative routes](docs/ui/route-planner-ui.svg)
+![Route planner UI preview: Google Maps direction map with recommended and alternative routes](docs/ui/route-planner-google-map-ui.svg)
 
-*Route planner panel — recommended route highlighted, with ETA, distance and via areas.*
+*Route planner panel — embedded Google direction map (Shahbagh → Uttara), recommended route highlighted with ETA, distance and via areas, plus Open in Google Maps.*
 
 ### 🔮 ML congestion prediction
 A scikit-learn model trained at startup on ~6,000 synthetic samples predicts congestion for an area/hour given rain and events (hartal, match day, road closure), with confidence, expected delay and the main contributing factors. Holdout metrics are exposed on `/healthz`.
