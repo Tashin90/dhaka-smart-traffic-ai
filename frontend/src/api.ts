@@ -68,8 +68,16 @@ export async function optimizeSignal(snapshot: TrafficPayload, intersectionId: s
 }
 
 export async function planRoute(snapshot: TrafficPayload, fromArea: string, toArea: string): Promise<RouteResult> {
+  // UI selection is by area name; the backend route API expects intersection
+  // ids, so translate name -> id for the request and back for the result.
+  const byName = (name: string) =>
+    snapshot.intersections.find((i) => i.name === name || i.area === name || i.id === name)
+  const from = byName(fromArea)
+  const to = byName(toArea)
   try {
-    return await request<RouteResult>('/api/route', post({ from_area: fromArea, to_area: toArea }))
+    if (!from || !to) throw new Error('Unknown area')
+    const result = await request<RouteResult>('/api/route', post({ from_area: from.id, to_area: to.id }))
+    return { ...result, from_area: from.name, to_area: to.name }
   } catch {
     return demoRoute(snapshot, fromArea, toArea)
   }

@@ -355,15 +355,15 @@ export default function App() {
   // Google Maps directions follow the Route Planner selection; when a fresh
   // route result matches the selection, its recommended via areas become
   // waypoints on the map.
-  const routeOrigin = intersections.find((i) => i.area === fromArea)
-  const routeDestination = intersections.find((i) => i.area === toArea)
+  const routeOrigin = intersections.find((i) => i.name === fromArea || i.area === fromArea)
+  const routeDestination = intersections.find((i) => i.name === toArea || i.area === toArea)
   const routeWaypoints = useMemo(() => {
     if (!routeResult || routeResult.from_area !== fromArea || routeResult.to_area !== toArea) return []
     const recommended = routeResult.routes.find((r) => r.recommended) ?? routeResult.routes[0]
     if (!recommended) return []
     return recommended.via
       .map((name) => intersections.find((i) => i.name === name || i.area === name))
-      .filter((i): i is Intersection => i !== undefined && i.area !== fromArea && i.area !== toArea)
+      .filter((i): i is Intersection => i !== undefined && i.name !== fromArea && i.name !== toArea)
       .slice(0, 5)
   }, [routeResult, fromArea, toArea, intersections])
 
@@ -691,7 +691,7 @@ export default function App() {
             <select value={fromArea} onChange={(e) => setFromArea(e.target.value)} aria-label="From area">
               {areasByZone.map((g) => (
                 <optgroup key={g.zone} label={`${g.zone} Dhaka`}>
-                  {g.areas.map((i) => <option key={i.id} value={i.area}>{i.name}</option>)}
+                  {g.areas.map((i) => <option key={i.id} value={i.name}>{i.name}</option>)}
                 </optgroup>
               ))}
             </select>
@@ -699,7 +699,7 @@ export default function App() {
             <select value={toArea} onChange={(e) => setToArea(e.target.value)} aria-label="To area">
               {areasByZone.map((g) => (
                 <optgroup key={g.zone} label={`${g.zone} Dhaka`}>
-                  {g.areas.map((i) => <option key={i.id} value={i.area}>{i.name}</option>)}
+                  {g.areas.map((i) => <option key={i.id} value={i.name}>{i.name}</option>)}
                 </optgroup>
               ))}
             </select>
